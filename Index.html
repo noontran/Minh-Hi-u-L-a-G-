@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chức Năng Game — Menu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1113;
+      --card: #121315;
+      --muted: #9aa0a6;
+      --highlight-border: #b71c1c; /* đỏ đậm */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; font-family: Inter, system-ui, Arial; color: #fff; background-color: var(--bg); }
+
+    /* background video */
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      filter: brightness(0.35) saturate(0.95);
+    }
+
+    .container {
+      max-width: 420px;
+      width: 100%;
+      margin: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-wrap {
+      background: linear-gradient(135deg, #7f0000, #b71c1c);
+      padding: 14px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      box-shadow: 0 10px 28px rgba(183,28,28,0.45), 0 0 22px rgba(183,28,28,0.55);
+    }
+
+    .logo { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,0.6); background: rgba(0,0,0,0.25);}
+    .logo img { width: 60%; height: 60%; object-fit: contain; display:block; }
+
+    .header-text h1 { font-size: 20px; margin: 0; }
+    .header-text small { font-size: 13px; color: #ffeaea; margin-top: 2px; display: block; }
+
+    .card {
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.6);
+      width: 100%;
+      backdrop-filter: blur(6px);
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--highlight-border);
+      box-shadow: 0 0 12px rgba(183,28,28,0.35);
+    }
+
+    .left { display: flex; align-items: center; gap: 12px; }
+    .icon { width: 72px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.02); }
+    .icon img { width: 92%; height: 90%; object-fit: contain; display:block; }
+
+    .text { min-width: 0; }
+    .title { font-weight: 600; margin: 0; font-size: 16px; }
+    .desc { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .toggle-wrap { position: relative; }
+    .toggle {
+      width: 52px;
+      height: 30px; border-radius: 999px;
+      background: #0b0c0d;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      cursor: pointer;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+      user-select: none;
+    }
+    .knob {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      transform: translateX(0);
+      transition: transform 0.18s cubic-bezier(.2,.9,.3,1), box-shadow 0.18s ease;
+      box-shadow: 0 4px 12px rgba(2,6,23,0.6);
+    }
+    .toggle.on {
+      background: linear-gradient(90deg, #7f0000, #b71c1c, #e53935);
+      box-shadow: 0 0 12px rgba(229,57,53,0.7), 0 0 28px rgba(229,57,53,0.35);
+    }
+    .toggle.on .knob {
+      transform: translateX(22px);
+      box-shadow: 0 0 10px rgba(244,67,54,0.9), 0 6px 14px rgba(2,6,23,0.6);
+    }
+
+    .key-section {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 14px;
+      margin-top: 18px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px solid var(--highlight-border);
+      box-shadow: 0 0 12px rgba(183,28,28,0.35);
+      width: 100%;
+    }
+    .key-section .input-group { display: flex; gap: 12px; align-items: center; }
+
+    .input-group input {
+      padding: 10px;
+      border-radius: 8px;
+      background: #121315;
+      border: 1px solid var(--highlight-border);
+      color: #fff;
+      width: 100%;
+      outline: none;
+    }
+    .input-group button { padding: 10px 12px; border-radius: 8px; background: #b71c1c; border: none; color: #fff; cursor: pointer; }
+    .input-group button:hover { background: #9a0007; }
+
+    .error-msg { color: #ff4c4c; font-weight: 600; margin-top: 10px; display: none; }
+    .success-msg { color: #3fe6a7; font-weight: 600; margin-top: 10px; display: none; }
+
+    @media (max-width: 420px) {
+      .container { padding: 12px; }
+      .card { padding: 12px; }
+      .icon { width: 60px; height: 40px; }
+    }
+
+    /* sao nhỏ */
+    .star {
+      position: absolute;
+      font-size: 16px;
+      color: #ffd700;
+      text-shadow: 0 0 6px #fff, 0 0 12px #ffdd55, 0 0 18px #ffaa00;
+      pointer-events: none;
+      opacity: 0;
+      animation: star-fly 1000ms ease-out forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes star-fly {
+      0%   { transform: scale(0.5) translate(0,0); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: scale(0.8) translate(var(--dx), var(--dy)); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background video (keeps original mp4 link from your markup) -->
+  <video class="bg-video" autoplay muted loop playsinline src="https://v1.pinimg.com/videos/mc/720p/04/16/a5/0416a538a33dc1988e9207696cb63c78.mp4"></video>
+
+  <div class="container">
+    <div class="header-wrap">
+      <div class="logo" aria-hidden="true">
+        <img src="https://files.catbox.moe/31c016.jpeg"logo">
+      </div>
+      <div class="header-text">
+        <h1>LUFFY IPA H4XX</h1>
+        <small>Dev:Minh Hiếu🍏</small>
+      </div>
+    </div>
+
+    <div class="card" role="region" aria-label="Danh sách chức năng">
+      <div class="item">
+        <div class="left">
+          <div class="icon"><img src="https://i.postimg.cc/VvwgBg8C/A5-CD186-E-C2-E1-44-BD-9-E55-C763321-D5-F60.png" alt="desert"></div>
+          <div class="text">
+            <div class="title">DESERT EAGLE</div>
+            <div class="desc">hỗ trợ độ bám tâm 31%</div>
+          </div>
+        </div>
+        <div class="toggle-wrap"><div class="toggle" data-gun="DESERT EAGLE" role="button" aria-pressed="false" tabindex="0"><div class="knob"></div></div></div>
+      </div>
+
+      <div class="item">
+        <div class="left">
+          <div class="icon"><img src="https://i.postimg.cc/HnsgvQ0r/863-EBF06-16-F5-4-B32-84-E7-55-A8125-EC123.png" alt="ump"></div>
+          <div class="text">
+            <div class="title">UMP Tiểu Liên</div>
+            <div class="desc">hỗ trợ nhạy tâm 50%</div>
+          </div>
+        </div>
+        <div class="toggle-wrap"><div class="toggle" data-gun="UMP" role="button" aria-pressed="false" tabindex="0"><div class="knob"></div></div></div>
+      </div>
+
+      <div class="item">
+        <div class="left">
+          <div class="icon"><img src="https://i.postimg.cc/TPWBttZ7/6819-E4-BF-FF6-B-4345-B17-E-6-ADAAC4-D3655.png" alt="m1887"></div>
+          <div class="text">
+            <div class="title">Shotgun M1887</div>
+            <div class="desc">đầm tâm khi kéo 30%</div>
+          </div>
+        </div>
+        <div class="toggle-wrap"><div class="toggle" data-gun="M1887" role="button" aria-pressed="false" tabindex="0"><div class="knob"></div></div></div>
+      </div>
+
+      <div class="item">
+        <div class="left">
+          <div class="icon"><img src="https://i.postimg.cc/T3xczCLN/9-F5-A56-B8-0-B31-4934-8-A45-16-C9196-A97-C7.png" alt="mp40"></div>
+          <div class="text">
+            <div class="title">MP40 Tiểu liên</div>
+            <div class="desc">Giảm loạn tâm khi kéo 45%</div>
+          </div>
+        </div>
+        <div class="toggle-wrap"><div class="toggle" data-gun="MP40" role="button" aria-pressed="false" tabindex="0"><div class="knob"></div></div></div>
+      </div>
+
+      <div class="item">
+        <div class="left">
+          <div class="icon"><img src="https://i.postimg.cc/h45DZ5wg/A9-B7-A14-C-9497-4290-94-DF-2-F7-DB04-D9-E40.png" alt="recoil"></div>
+          <div class="text">
+            <div class="title">Tâm ảo Aim</div>
+            <div class="desc">Hồng tâm hỗ trợ ngắm</div>
+          </div>
+        </div>
+        <div class="toggle-wrap"><div class="toggle" data-gun="Recoil" role="button" aria-pressed="false" tabindex="0"><div class="knob"></div></div></div>
+      </div>
+    </div>
+
+    <div class="key-section" role="form" aria-label="Khu vực nhập key">
+      <div class="input-group">
+        <input type="password" id="keyInput" placeholder="Nhập Key Kích hoạt Menu " aria-label="Key kích hoạt">
+        <button id="activateKey" type="button">Kích Hoạt</button>
+      </div>
+      <div id="errorMessage" class="error-msg" role="status">Sai Key. Vui lòng thử lại!</div>
+      <div id="successMessage" class="success-msg" role="status">Thông báo: Kích hoạt thành công!</div>
+    </div>
+  </div>
+
+  <script>
+    // toàn bộ thao tác chờ DOM sẵn sàng
+    document.addEventListener('DOMContentLoaded', () => {
+      const validKeys = ["minhhieuvip"];
+
+      const keyInput = document.getElementById('keyInput');
+      const activateBtn = document.getElementById('activateKey');
+      const errorMessage = document.getElementById('errorMessage');
+      const successMessage = document.getElementById('successMessage');
+
+      activateBtn.addEventListener('click', () => {
+        const key = keyInput.value.trim();
+        if (validKeys.includes(key)) {
+          successMessage.style.display = 'block';
+          errorMessage.style.display = 'none';
+        } else {
+          errorMessage.style.display = 'block';
+          successMessage.style.display = 'none';
+        }
+      });
+
+      // fireworks (star) effect
+      function createFireworks(toggle) {
+        const rect = toggle.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2 + window.scrollX;
+        const centerY = rect.top + rect.height / 2 + window.scrollY;
+
+        for (let i = 0; i < 6; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.textContent = "⭐";
+
+          const angle = (Math.PI * 2 / 6) * i;
+          const distance = 40 + Math.random() * 30;
+          const dx = Math.cos(angle) * distance + "px";
+          const dy = Math.sin(angle) * distance + "px";
+
+          star.style.setProperty("--dx", dx);
+          star.style.setProperty("--dy", dy);
+
+          star.style.left = (centerX) + "px";
+          star.style.top = (centerY) + "px";
+
+          document.body.appendChild(star);
+          setTimeout(() => star.remove(), 1000);
+        }
+      }
+
+      // GameAssistManager: quản lý trạng thái và localStorage
+      class GameAssistManager {
+        constructor(config) {
+          this.config = config || {};
+          this.state = {};
+          this.init();
+        }
+
+        _key(gun) { return `bamTam_${gun}`; }
+
+        init() {
+          document.querySelectorAll(".toggle[data-gun]").forEach(toggle => {
+            const gun = toggle.dataset.gun;
+            const saved = localStorage.getItem(this._key(gun));
+            const isSavedTrue = saved === "true";
+
+            // set initial class/state
+            if (isSavedTrue) {
+              toggle.classList.add("on");
+              toggle.setAttribute('aria-pressed', 'true');
+              this.state[gun] = true;
+            } else {
+              toggle.classList.remove("on");
+              toggle.setAttribute('aria-pressed', 'false');
+              this.state[gun] = false;
+            }
+
+            // attach one event listener per toggle (toggling + saving + effect)
+            toggle.addEventListener('click', () => {
+              toggle.classList.toggle('on');
+              const isOn = toggle.classList.contains('on');
+              toggle.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+
+              this.state[gun] = isOn;
+              localStorage.setItem(this._key(gun), isOn);
+              this.applyAssist(gun, isOn);
+
+              // visual effect
+              createFireworks(toggle);
+            });
+
+            // allow keyboard toggle (Enter / Space)
+            toggle.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle.click();
+              }
+            });
+          });
+        }
+
+        applyAssist(gun, enabled) {
+          const cfg = this.config[gun];
+          if (!cfg) {
+            console.log(`[INFO] ${gun}: không có cấu hình.`); 
+            return;
+          }
+          if (enabled) {
+            console.log(`%c[ON] ${gun}: Bám tâm ${cfg.bamTam}%`, "color: #ef9a9a; font-weight: bold");
+          } else {
+            console.log(`%c[OFF] ${gun}: Hỗ trợ đã tắt`, "color: #f44336; font-weight: bold");
+          }
+        }
+
+        setAssistLevel(gun, percent) {
+          if (this.config[gun]) {
+            this.config[gun].bamTam = percent;
+            console.log(`%c${gun} bám tâm setting ${percent}%`, "color: #ffc107; font-style: italic");
+            if (this.state[gun]) this.applyAssist(gun, true);
+          } else {
+            console.warn(`Không tìm thấy config cho ${gun}`);
+          }
+        }
+
+        getState(gun) { return !!this.state[gun]; }
+      }
+
+      // cấu hình ban đầu
+      const assistManager = new GameAssistManager({
+        "UMP":   { bamTam: 40 },
+        "MP40":  { bamTam: 40 },
+        "M1887": { bamTam: 40 },
+        "DESERT EAGLE": { bamTam: 40 },
+        "Recoil": { bamTam: 0 }
+      });
+
+      // ví dụ: điều chỉnh mức UMP
+      assistManager.setAssistLevel("UMP", 55);
+    });
+  </script>
+</body>
+</html>
